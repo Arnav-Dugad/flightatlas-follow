@@ -7,6 +7,7 @@ export function h(what, ...rest) {
   if (rest[0]?.constructor === Object) for (const [k, v] of Object.entries(rest.shift())) if (v !== undefined && v !== false) k.startsWith("on") ? e.addEventListener(k.slice(2), v) : e.setAttribute(k, v === true ? "" : v);
   e.append(...rest.flat().filter((x) => x !== null && x !== undefined && x !== false && x !== "")); return e;
 }
+export const button = (name, text, onclick, cls = "") => h("button" + cls, { type: "button", onclick }, icon(name), h("span", text));
 export const put = (e, x) => { if (e && e.textContent !== x) e.textContent = x; };
 
 // ----- words
@@ -30,6 +31,7 @@ const icons = {
   globe: "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20", way: "M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15M15 19a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M3 5a3 3 0 1 0 6 0a3 3 0 1 0 -6 0",
   pin: "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0", sun: "M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M12 2v2M12 20v2M4.93 4.93 l1.41 1.41M17.66 17.66 l1.41 1.41M2 12h2M20 12h2M6.34 17.66 l-1.41 1.41M19.07 4.93 l-1.41 1.41",
   speed: "M12 14 l4-4M3.34 19a10 10 0 1 1 17.32 0", board: "M2 3h20v14H2zM8 21h8M12 17v4", send: "M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z", close: "M18 6 6 18M6 6 l12 12", eye: "M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0", check: "M20 6 9 17l-5-5",
+  town: "M4 21V9l6-4v16M10 21V8h10v13M2 21h20M14 12h2M14 16h2M7 11v0M7 15v0", wave: "M2 7c2 0 2 2 5 2s3-2 5-2 3 2 5 2 3-2 5-2M2 13c2 0 2 2 5 2s3-2 5-2 3 2 5 2 3-2 5-2M2 19c2 0 2 2 5 2s3-2 5-2 3 2 5 2 3-2 5-2", peak: "m8 3 4 8 5-5 5 15H2L8 3z", cloud: "M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z",
   chat: "M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z", numbers: "M3 3v18h18M8 17v-5M13 17V8M18 17v-8", out: "M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6",
 };
 const SVG = "http://www.w3.org/2000/svg";

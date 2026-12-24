@@ -17,7 +17,7 @@ export async function keysOf(secret) {
   const root = await hmac(text.encode("FlightAtlas share 1"), secret), name = await hmac(root, named("name"));
   const slot = async (bits, part, kind = "follow") => hex(await hmac(name, text.encode(`${kind}/${bits}/${part}`))).slice(0, 32), row = (n, bits) => Promise.all(Array.from({ length: n }, (_, i) => slot(bits, i)));
   return {
-    slot, trip: await slot(0, 0), pictures: [...await row(PICTURES, 1), ...await row(PHOTOS, 3)], waves: await slot(2, 0), home: await slot(4, 0),
+    slot, trip: await slot(0, 0), pictures: [...await row(PICTURES, 1), ...await row(PHOTOS, 3)], waves: await slot(2, 0), home: await slot(4, 0), answers: [await slot(5, 0), await slot(6, 0)],
     lock: await crypto.subtle.importKey("raw", await hmac(root, named("lock")), "AES-GCM", false, ["encrypt", "decrypt"]),
   };
 }
@@ -44,8 +44,8 @@ export async function seal(keys, slot, value) {
  * as soon as one relay has it. `answered` is called with how many have said all
  * they know. It gives back `send` for a word and `get` for other places.
  */
-export function listen(keys, { trip, picture, wave, home, answered }) {
-  const lines = new Set(), newest = new Map(), all = [keys.trip, keys.home, ...keys.pictures], asks = new Map(); let told = 0, count = 0;
+export function listen(keys, { trip, picture, wave, home, answer, answered }) {
+  const lines = new Set(), newest = new Map(), all = [keys.trip, keys.home, ...keys.answers, ...keys.pictures], asks = new Map(); let told = 0, count = 0;
   const heard = async (e) => {
     const slot = e?.tags?.find((t) => t[0] === "d")?.[1], seen = slot === keys.waves ? e.id : slot;
     if ((!all.includes(slot) && slot !== keys.waves) || typeof e.content !== "string" || (newest.get(seen) ?? 0) >= e.created_at) return;
@@ -54,14 +54,14 @@ export function listen(keys, { trip, picture, wave, home, answered }) {
       // A message can arrive from two relays while the first is being opened.
       if (x?.v !== 1 || (newest.get(seen) ?? 0) >= e.created_at) return;
       newest.set(seen, e.created_at);
-      if (slot === keys.trip) trip(x, e.created_at); else if (slot === keys.waves) wave({ ...x, id: e.id }); else if (slot === keys.home) home(x); else picture(x, slot);
+      if (slot === keys.trip) trip(x, e.created_at); else if (slot === keys.waves) wave({ ...x, id: e.id }); else if (slot === keys.home) home(x); else if (keys.answers.includes(slot)) answer(x, keys.answers.indexOf(slot)); else picture(x, slot);
     } catch { /* Somebody else has put something in this place. */ }
   };
   const open = (url, failures = 0) => {
     const line = new WebSocket(url); let done = false, quiet; const end = () => { if (!done) { done = true; answered(++told); } };
     // Phones let a line die without a word, so an unanswered question closes it.
     const pulse = setInterval(() => { if (line.readyState !== 1 || document.hidden) return; clearTimeout(quiet); quiet = setTimeout(() => line.close(), 15000); line.send(JSON.stringify(["REQ", "p", { kinds: [KIND], "#d": [keys.trip], limit: 1 }])); }, 90000);
-    line.onopen = () => { lines.add(line); line.send(JSON.stringify(["REQ", "f", { kinds: [KIND], "#d": all, limit: 40 }, { kinds: [KIND], "#d": [keys.waves], limit: 60 }])); for (const a of asks.values()) a.ask(line); };
+    line.onopen = () => { lines.add(line); line.send(JSON.stringify(["REQ", "f", { kinds: [KIND], "#d": all, limit: 40 }, { kinds: [KIND], "#d": [keys.waves], limit: 120 }])); for (const a of asks.values()) a.ask(line); };
     line.onmessage = (m) => {
       if (typeof m.data !== "string" || m.data.length > 300000) return; clearTimeout(quiet);
       let said; try { said = JSON.parse(m.data); } catch { return; }
