@@ -7,28 +7,38 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self';font-src 'self';img-src 'self' data:;connect-src 'self' wss://nos.lol wss://relay.primal.net wss://nostr.mom wss://offchain.pub wss://nostr.bitcoiner.social wss://relay.snort.social;base-uri 'none';form-action 'none'">
+<meta name="theme-color" content="#0a1730">
+<meta property="og:title" content="Follow my flight">
+<meta property="og:description" content="Where it is, when it lands and how it goes, on a live globe.">
+<meta property="og:image" content="https://arnav-dugad.github.io/flightatlas-follow/card.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self';font-src 'self';img-src 'self' data: blob:;connect-src 'self' https://api.open-meteo.com https://nowcoast.noaa.gov wss://nos.lol wss://relay.primal.net wss://nostr.mom wss://offchain.pub wss://nostr.bitcoiner.social wss://relay.snort.social;base-uri 'none';form-action 'none'">
 <link rel="icon" href="icon.svg">
 <link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="follow.css">
-<script type="module" src="follow.js"></script>
+<link rel="stylesheet" href="follow.css?4">
+<script type="module" src="follow.js?4"></script>
 </head>
 <body>
 <header id="sky">
-  <div class="in">
+  <canvas id="earth" aria-hidden="true"></canvas>
+  <canvas id="way" role="img" aria-label="The Earth with the way of the flight"></canvas>
+  <div id="top">
     <p id="who"></p>
     <h1 id="state" aria-live="polite">Looking for the flight</h1>
-    <p id="count" class="figure" hidden></p>
+    <p id="count" hidden><b id="big"></b><span id="small"></span></p>
     <p id="more"></p>
     <div id="line" hidden aria-hidden="true"><b id="a"></b><i><u id="done"></u><svg id="plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2"/></svg></i><b id="b"></b></div>
   </div>
+  <div id="tools" hidden>
+    <p id="where"></p>
+    <input id="slide" type="range" min="0" max="1000" value="0" aria-label="Move through the journey">
+    <div id="views"></div>
+  </div>
 </header>
-<main class="in">
-  <section id="mapbox" hidden><canvas id="map" role="img" aria-label="Map of the way"></canvas><p id="where"></p></section>
-  <div id="legs"></div>
-  <p id="age" class="soft"></p>
-  <p id="foot" class="soft">This page is empty until a link opens it. What it shows is encrypted: the key stands in your link and goes to nobody. The page keeps nothing.</p>
-  <noscript><p>This page needs JavaScript, because it opens the link on your own device.</p></noscript>
-</main>
+<main id="page"></main>
+<footer id="foot"></footer>
+<div id="party" aria-hidden="true"></div>
+<noscript><p class="soft">This page needs JavaScript, because it opens the link on your own device.</p></noscript>
 </body>
 </html>
