@@ -2,7 +2,7 @@
 // of its own at Google, Mozilla, Apple or Microsoft, and the page hands it to
 // the phone, encrypted. The phone writes there by itself, and
 // only this device can open what it says. sw.js shows it.
-import { bytes } from "./link.js?8";
+import { bytes } from "./link.js?9";
 
 export const possible = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && Notification.permission !== "denied";
 /** Safari there allows messages only to pages on the home screen. */

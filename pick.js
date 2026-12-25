@@ -1,6 +1,6 @@
 // When to leave home to stand at the door in time. All of it is worked out in
 // the browser and stays there. The way to the airport is only asked after a tap.
-import { MINUTE, button, clock, dayOf, down, h, hint, icon, mine, number, put, span } from "./parts.js?8";
+import { MINUTE, button, clock, dayOf, down, h, hint, icon, mine, number, put, span } from "./parts.js?9";
 
 let box = null, made = "", bell = false, rung = false;
 export const ringing = () => bell;

@@ -1,14 +1,14 @@
 // The page for the family of somebody who flies. link.js opens the link,
 // earth.js draws the globe, and this file says how the journey stands. Every
 // time that is not known says so, and every estimate too.
-import { isOn, possible, sweep, turnOff, turnOn, apple } from "./bell.js?8";
-import { enter, forgetMine, leafOf, listOf, make, mineOf, tidy } from "./doors.js?8";
-import { bytes, keysOf, listen, relays } from "./link.js?8";
-import { Globe, between, css, gap, outside, RADIUS, skyLow, skyTop, sunAt } from "./earth.js?8";
-import { answer, any, craftOf, searched } from "./any.js?8";
-import { pickup, ringing } from "./pick.js?8";
-import { moodOf, pane } from "./sky.js?8";
-import { $, button, castOf, clock, DAY, dayOf, down, h, hint, HOUR, icon, mine, MINUTE, number, put, span, svg, two, weather, weekday } from "./parts.js?8";
+import { isOn, possible, sweep, turnOff, turnOn, apple } from "./bell.js?9";
+import { enter, forgetMine, leafOf, listOf, make, mineOf, tidy } from "./doors.js?9";
+import { bytes, keysOf, listen, relays } from "./link.js?9";
+import { Globe, between, css, gap, outside, RADIUS, skyLow, skyTop, sunAt } from "./earth.js?9";
+import { answer, any, craftOf, searched } from "./any.js?9";
+import { pickup, ringing } from "./pick.js?9";
+import { moodOf, pane } from "./sky.js?9";
+import { $, button, castOf, clock, DAY, dayOf, down, h, hint, HOUR, icon, mine, MINUTE, number, put, span, svg, two, weather, weekday } from "./parts.js?9";
 
 let trip = null, answered = 0, send = null, stage = "", drawn = "", shift = 0, slid = null, ticks = [], landed = null, globe = null, ring = false, example = false, get = null, place = "", own = null, inside = null, home = null;
 /** A flight of somebody else that the globe shows, and what the phone told word by word. */
@@ -288,7 +288,9 @@ function light(legs, i) {
   const band = h("div.band"); band.style.background = `linear-gradient(90deg,${sun.map((x, n) => `${css(outside(x))} ${(n / steps * 100).toFixed(1)}%`).join()})`;
   const now = h("i"); band.append(now); tick((t) => { const share = (t - start) / (end - start); now.hidden = share < 0 || share > 1; now.style.left = `${Math.max(0, Math.min(1, share)) * 100}%`; });
   const events = []; for (let n = 1; n <= steps; n++) for (const [up, name] of [[true, "Sunrise"], [false, "Sunset"]]) if ((sun[n - 1] <= -0.833) === up && (sun[n] > -0.833) === up) { const k = (n - 0.5) / steps, tag = h("span", `${name} ${clock(start + (end - start) * k, l.from.clock)}`); tag.style.left = `${Math.max(18, Math.min(82, k * 100))}%`; events.push(tag); }
-  const share = (f) => sun.filter(f).length / sun.length, day = share((x) => x > 6), night = share((x) => x <= -6), tells = day > 0.95 ? "Daylight all the way." : night > 0.95 ? "Night all the way." : `${Math.round(day * 100)}% daylight, ${Math.round(night * 100)}% night`;
+  const share = (f) => sun.filter(f).length / sun.length, day = share((x) => x > 6), night = share((x) => x <= -6), tells = `${Math.round(day * 100)}% daylight, ${Math.round(night * 100)}% night`;
+  // Nothing to tell when it is bright or dark from end to end.
+  if (day > 0.95 || night > 0.95) return null;
   return block("sun", "Out of the window", hint("Worked out from the times and the shortest way."), band, h("div.marks", events), h("div.ends", h("span", `${clock(start, l.from.clock)} ${l.from.city}`), h("span", `${clock(end, l.to.clock)} ${l.to.city}`)), h("p.soft", tells));
 }
 
@@ -355,14 +357,13 @@ function numbers(legs) {
   const first = legs.find((l) => l.leave)?.leave, end = legs.at(-1).on ?? legs.at(-1).land, fast = legs.map((l, i) => long[i] && kms[i] ? kms[i] / (long[i] / HOUR) : 0), top = Math.max(...fast);
   return block("numbers", "The journey in numbers", all ? h("div.whole", ringed, h("div", done, h("span", "of the way is done"), rest)) : null, h("div.tiles",
     air ? tile("In the air", span(air), legs.length > 1 ? `on ${legs.length} flights` : "by the schedule") : null, first && end ? tile("Door to door of the airports", span(end - first), "from the first gate to the last") : null,
-    all ? tile("Around the Earth", `${Math.floor(all / 40075 * 100)}%`, "of the way around it") : null, top > 0 ? tile("Speed on the way", `${number(top)} km/h`, "distance over time from gate to gate") : null,
-    air && all ? tile("Each minute", `${(all / (air / MINUTE)).toFixed(1)} km`, "further, on average") : null, lands.length ? tile(lands.length > 1 ? "Countries" : "Country", lands.length > 1 ? String(lands.length) : lands[0].country, lands.length > 1 ? lands.map((p) => p.country).join(", ") : "all the way") : null));
+    top > 0 ? tile("Speed on the way", `${number(top)} km/h`, "distance over time from gate to gate") : null,
+    lands.length ? tile(lands.length > 1 ? "Countries" : "Country", lands.length > 1 ? String(lands.length) : lands[0].country, lands.length > 1 ? lands.map((p) => p.country).join(", ") : "all the way") : null));
 }
 
 function elsewhere(legs, i) {
   const l = legs[i], code = (l.radio || l.number || "").replace(/\s/g, ""); if (!code) return null;
-  const link = (name, url) => h("a.link", { href: url, target: "_blank", rel: "noreferrer noopener" }, icon("out"), name);
-  return block("eye", "Follow the aircraft live", hint("Their own maps, with every aircraft around. They learn the flight number and nothing else from here."), h("a.radar", { href: `https://www.flightradar24.com/${example ? "" : encodeURIComponent(code)}`, target: "_blank", rel: "noreferrer noopener", "aria-label": `Follow ${l.number || code} on Flightradar24` }, picture("fr24.svg", ""), h("span", `Follow ${l.number || code} live`, icon("out"))), link("FlightAware", `https://www.flightaware.com/live/${example ? "" : "flight/" + encodeURIComponent(code)}`));
+  return block("eye", "Follow the aircraft live", hint("Their own maps, with every aircraft around. They learn the flight number and nothing else from here."), h("a.radar", { href: `https://www.flightradar24.com/${example ? "" : encodeURIComponent(code)}`, target: "_blank", rel: "noreferrer noopener", "aria-label": `Follow ${l.number || code} on Flightradar24` }, picture("fr24.svg", ""), h("span", `Follow ${l.number || code} live`, icon("out"))));
 }
 function foot() {
   const age = h("p"); tick((now) => put(age, `Word from the phone ${now - trip.at < MINUTE ? "just now" : span(now - trip.at) + " ago"}`));
@@ -420,7 +421,7 @@ function arrived(l, quiet) {
 async function clouds() {
   if (!globe?.gl || navigator.connection?.saveData) return;
   try {
-    const { cloudHour, openClouds } = await import("./clouds.js?8"), base = "https://nowcoast.noaa.gov/geoserver/satellite/global_longwave_imagery_mosaic/wms?service=WMS&version=1.3.0", hour = cloudHour(await (await fetch(base + "&request=GetCapabilities")).text());
+    const { cloudHour, openClouds } = await import("./clouds.js?9"), base = "https://nowcoast.noaa.gov/geoserver/satellite/global_longwave_imagery_mosaic/wms?service=WMS&version=1.3.0", hour = cloudHour(await (await fetch(base + "&request=GetCapabilities")).text());
     if (!hour || Date.now() - hour > 12 * HOUR || hour === globe.cloudsAt) return;
     const jpeg = new Uint8Array(await (await fetch(`${base}&request=GetMap&layers=global_longwave_imagery_mosaic&styles=&crs=EPSG:4326&bbox=-90,-180,90,180&width=2048&height=1024&format=image/jpeg&time=${new Date(hour).toISOString()}`)).arrayBuffer());
     const c = await openClouds({ at: hour, jpeg }); globe.clouds(c.cover ?? c, hour);
@@ -440,7 +441,7 @@ async function begin() {
   views(); addEventListener("resize", draw); document.fonts?.ready.then(draw); setInterval(draw, 1000); setTimeout(clouds, 1200); setInterval(clouds, 60 * MINUTE);
   const key = location.hash.slice(1);
   if (key.startsWith("example")) {
-    const x = await import("./example.js?8"); example = true; trip = x.example(time(), key.split("-")[1]); told0 = trip.legs; settle(); searched("EK501", time(), time()); answer(0, x.finds(time())); stage = key; draw(); return note("An invented journey, so that you can look around.");
+    const x = await import("./example.js?9"); example = true; trip = x.example(time(), key.split("-")[1]); told0 = trip.legs; settle(); searched("EK501", time(), time()); answer(0, x.finds(time())); stage = key; draw(); return note("An invented journey, so that you can look around.");
   }
   let secret = null; try { secret = bytes(key.replace(/-/g, "+").replace(/_/g, "/")); } catch { /* not a key */ }
   if (secret?.length !== 16) { put($("state"), "Follow a flight"); put($("more"), key ? "Open the whole link that you were sent. It ends with a # and letters behind it." : "Open the link that you were sent, and see where the flight is."); $("top").append(h("a.try", { href: "#example-air" }, icon("eye"), "Look at an example")); return draw(); }

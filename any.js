@@ -2,8 +2,8 @@
 // the page asks the phone or the PC of the owner, over the same encrypted way as
 // a word, and one of them looks and answers. Only the plan of the way, which is
 // open to every page, comes from adsbdb.com.
-import { DAY, HOUR, MINUTE, clock, h, hint, icon, mine, number, put, span } from "./parts.js?8";
-import { RADIUS, between, gap } from "./earth.js?8";
+import { DAY, HOUR, MINUTE, clock, h, hint, icon, mine, number, put, span } from "./parts.js?9";
+import { RADIUS, between, gap } from "./earth.js?9";
 
 const LONG = 20 * MINUTE;
 /** What the family looks for: { ask, at, route }. The newest three are looked for. */
