@@ -3,7 +3,7 @@
 // a way that no script can read out, not even this one. The phone of the owner
 // answers with the key of the tickets, locked for this device alone. Follow.kt
 // of the app has the other side.
-import { base64, bytes, hex, keysOf, text } from "./link.js?6";
+import { base64, bytes, hex, keysOf, text } from "./link.js?7";
 
 const hash = async (...parts) => new Uint8Array(await crypto.subtle.digest("SHA-256", await new Blob(parts).arrayBuffer()));
 const WORD = text.encode("FlightAtlas door");

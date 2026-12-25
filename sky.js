@@ -1,7 +1,7 @@
 // The sky over an airport with its real weather, on a flat canvas. The same as
 // sky-paint.ts of the Windows app and SkyBox.kt of the phone.
-import { h } from "./parts.js?6";
-import { sunAt } from "./earth.js?6";
+import { h } from "./parts.js?7";
+import { sunAt } from "./earth.js?7";
 
 /** How the weather looks, from 0 to 1 each, from the code of the forecast. */
 export function moodOf(code, wind = 12) {

@@ -1,8 +1,8 @@
 // Messages for a page that is closed. The browser gives this device an address
 // of its own at Google, Mozilla, Apple or Microsoft, and the page hands it to
-// the phone, encrypted like every word. The phone writes there by itself, and
+// the phone, encrypted. The phone writes there by itself, and
 // only this device can open what it says. sw.js shows it.
-import { bytes } from "./link.js?6";
+import { bytes } from "./link.js?7";
 
 export const possible = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && Notification.permission !== "denied";
 /** Safari there allows messages only to pages on the home screen. */

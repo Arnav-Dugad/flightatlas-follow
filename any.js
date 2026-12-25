@@ -2,8 +2,8 @@
 // the page asks the phone or the PC of the owner, over the same encrypted way as
 // a word, and one of them looks and answers. Only the plan of the way, which is
 // open to every page, comes from adsbdb.com.
-import { DAY, HOUR, MINUTE, clock, h, hint, icon, mine, number, put, span } from "./parts.js?6";
-import { RADIUS, between, gap } from "./earth.js?6";
+import { DAY, HOUR, MINUTE, clock, h, hint, icon, mine, number, put, span } from "./parts.js?7";
+import { RADIUS, between, gap } from "./earth.js?7";
 
 const LONG = 20 * MINUTE;
 /** What the family looks for: { ask, at, route }. The newest three are looked for. */
@@ -49,7 +49,7 @@ export function any({ who, ship, chase, example }) {
     if (example) { searched(ask, at, at); put(note, "This is only an example, so nobody is asked."); return tell(at); }
     try { await ship(ask, at); searched(ask, at, at); word.value = ""; put(note, ""); tell(at); } catch { put(note, "That did not go through. Please try again in a moment."); }
   };
-  box = h("section.any", h("h2", icon("radar"), "Track any flight"), hint(`Pages may not ask the receivers by themselves, so FlightAtlas on the phone or the PC of ${who} looks for you, for 20 minutes each time. Heard by adsb.fi, adsb.lol and the OpenSky Network. The two airports come from adsbdb.com, which learns the flight number and can be out of date. Over the sea few aircraft are heard.`), h("form.own", { onsubmit: (e) => { e.preventDefault(); go(word.value); } }, word, h("button.ask", { type: "submit" }, "Track it")), note, list);
+  box = h("section.any", h("h2", icon("radar"), "Track any flight"), hint(`Pages may not ask the receivers by themselves, so FlightAtlas on the phone or the PC of ${who} looks for you, for 20 minutes each time. Positions come from Flightradar24, or from adsb.fi, adsb.lol and the OpenSky Network when it is silent. The two airports come from adsbdb.com, which learns the flight number and can be out of date. Over the sea few aircraft are heard.`), h("form.own", { onsubmit: (e) => { e.preventDefault(); go(word.value); } }, word, h("button.ask", { type: "submit" }, "Track it")), note, list);
   const cards = new Map(), tell = (now) => {
     for (const [ask, c] of cards) if (!asked.some((x) => x.ask === ask)) { c.box.remove(); cards.delete(ask); }
     asked.forEach((x, i) => { let c = cards.get(x.ask); if (!c) cards.set(x.ask, c = card(x.ask, () => go(x.ask), chase)); if (list.children[i] !== c.box) list.insertBefore(c.box, list.children[i] ?? null); c.tell(x, now, who); });
