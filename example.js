@@ -6,12 +6,13 @@ export function example(now, state) {
     { number: "ZZ 7", line: "An invented airline", far: 5478, plane: "Airbus A380-800", from: { code: "DXB", city: "Dubai", name: "Dubai International Airport", country: "United Arab Emirates", lat: 25.25, lon: 55.36, clock: 240 }, to: { code: "LHR", city: "London", name: "London Heathrow Airport", country: "United Kingdom", lat: 51.47, lon: -0.45, clock: 0, about: "London is the capital and largest city of England and the United Kingdom. It stands on the River Thames, about 80 km upstream from the North Sea." }, long: 7.6 * H, over: [{ n: "Shiraz", t: 0.13, lat: 29.54, lon: 52.59 }, { n: "Tabriz", t: 0.33, lat: 38.13, lon: 46.23 }, { n: "Bucharest", t: 0.66, lat: 44.57, lon: 26.08 }, { n: "Vienna", t: 0.8, lat: 48.11, lon: 16.57 }, { n: "Cologne", t: 0.93, lat: 50.87, lon: 7.14 }], terminal: "3", gate: "", below: [[0.03, "Persian Gulf", "Gulf", "Sea"], [0.13, "Shiraz", "Iran, 1.6 million people", "Town"], [0.17, "Zagros Mountains", "Mountains", "Mountains"], [0.33, "Tabriz", "Iran, 1.6 million people", "Town"], [0.36, "Lake Urmia", "Lake", "Lake"], [0.4, "Mount Ararat", "Peak, 5,137 m", "Peak"], [0.53, "Black Sea", "Sea", "Sea"], [0.64, "Danube", "River", "River"], [0.66, "Bucharest", "Romania, 1.7 million people", "Town"], [0.71, "Carpathian Mountains", "Mountains", "Mountains"], [0.8, "Vienna", "Austria, 2 million people", "Town"], [0.93, "Cologne", "Germany, 1.1 million people", "Town"], [0.97, "North Sea", "Sea", "Sea"]] },
   ];
   // How long ago the first one left.
-  const ago = { ahead: -20 * H, first: 1.4 * H, stop: 4 * H, air: 3.2 * H + 3 * H + 4.6 * H, due: 3.2 * H + 3 * H + 8.4 * H, landed: 14.4 * H }[state] ?? 10.8 * H;
+  const ago = { ahead: -20 * H, first: 1.4 * H, stop: 4 * H, air: 3.2 * H + 3 * H + 4.6 * H, due: 3.2 * H + 3 * H + 8.4 * H, landed: 14.4 * H, down: 14.4 * H }[state] ?? 10.8 * H;
   const start = Math.round((now - ago) / 300000) * 300000;
   legs[0].leave = start; legs[0].land = start + legs[0].long; legs[1].leave = legs[0].land + 3 * H; legs[1].land = legs[1].leave + legs[1].long;
   if (ago > 0) legs[0].off = start + 11 * 60000;
   if (ago > legs[0].long) legs[0].on = legs[0].land - 4 * 60000;
   if (ago > 6.2 * H) legs[1].off = legs[1].leave + 14 * 60000;
+  if (state === "down") legs[1].down = legs[1].land - 6 * 60000;
   if (state === "landed") legs[1].on = legs[1].land - 12 * 60000;
   if (state === "air" || !state) legs[1].seen = { lat: 45.6, lon: 24.2, at: now - 4 * 60000, high: 11280, speed: 902 }, legs[1].track = [[43.1, 40.2], [39.9, 41.4], [36.2, 42.7], [31.8, 44], [27.9, 45], [24.2, 45.6]];
   const words = ago > 0 ? [{ at: start - 50 * 60000, text: "Through security, looking for coffee" }] : [];

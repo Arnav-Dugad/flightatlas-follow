@@ -1,13 +1,14 @@
 // The page for the family of somebody who flies. link.js opens the link,
 // earth.js draws the globe, and this file says how the journey stands. Every
 // time that is not known says so, and every estimate too.
-import { enter, forgetMine, leafOf, listOf, make, mineOf, tidy } from "./doors.js?5";
-import { bytes, keysOf, listen, relays } from "./link.js?5";
-import { Globe, between, css, gap, outside, RADIUS, skyLow, skyTop, sunAt } from "./earth.js?5";
-import { answer, any, craftOf, searched } from "./any.js?5";
-import { pickup, ringing } from "./pick.js?5";
-import { moodOf, pane } from "./sky.js?5";
-import { $, button, castOf, clock, DAY, dayOf, h, HOUR, icon, mine, MINUTE, number, put, span, svg, two, weather, weekday } from "./parts.js?5";
+import { isOn, possible, sweep, turnOff, turnOn, apple } from "./bell.js?6";
+import { enter, forgetMine, leafOf, listOf, make, mineOf, tidy } from "./doors.js?6";
+import { bytes, keysOf, listen, relays } from "./link.js?6";
+import { Globe, between, css, gap, outside, RADIUS, skyLow, skyTop, sunAt } from "./earth.js?6";
+import { answer, any, craftOf, searched } from "./any.js?6";
+import { pickup, ringing } from "./pick.js?6";
+import { moodOf, pane } from "./sky.js?6";
+import { $, button, castOf, clock, DAY, dayOf, down, h, hint, HOUR, icon, mine, MINUTE, number, put, span, svg, two, weather, weekday } from "./parts.js?6";
 
 let trip = null, answered = 0, waves = [], send = null, stage = "", drawn = "", shift = 0, slid = null, ticks = [], landed = null, globe = null, ring = false, example = false, get = null, place = "", own = null, inside = null, home = null;
 /** A flight of somebody else that the globe shows, and who likes what. */
@@ -28,8 +29,8 @@ const time = () => Date.now() + shift;
 
 /** Where a flight stands. Times that the owner noted come before those of the schedule. */
 function stand(l, now) {
-  const start = l.off ?? l.leave, long = l.leave && l.land ? l.land - l.leave : null, eta = l.on ?? (l.off && long ? l.off + long : l.land);
-  const state = l.on ? "landed" : !start || now < start ? "ahead" : eta && now < eta ? "air" : eta ? "due" : "air";
+  const start = l.off ?? l.leave, long = l.leave && l.land ? l.land - l.leave : null, eta = down(l) ?? (l.off && long ? l.off + long : l.land);
+  const state = down(l) ? "landed" : !start || now < start ? "ahead" : eta && now < eta ? "air" : eta ? "due" : "air";
   // Late by the plan, but heard in the air a short while ago: then its place says more than the plan.
   if (state === "due" || state === "air") { const p = guess(l, now); if (p && (state === "due" || l.off)) return { start, eta: p, state: "air", share: Math.min(0.995, (now - start) / (p - start)), sure: !!l.off, by: "place" }; }
   return { start, eta, state, share: state === "ahead" ? 0 : state === "air" ? (eta ? (now - start) / (eta - start) : 0) : 1, sure: !!l.off };
@@ -62,26 +63,26 @@ function heardOf(l, s, now) {
 function draw() {
   const now = time();
   if (!trip) {
-    if (answered >= relays.length) { put($("state"), "Nothing is here"); put($("more"), "The link may have ended, or your network does not let this page through. It looks again by itself."); }
+    if (answered >= relays.length) { put($("state"), "Nothing is here"); put($("more"), "The link may have ended. The page looks again by itself."); }
     return scene([], now);
   }
   if (trip.over || now > trip.ends) {
     if (drawn === "over") return; drawn = "over"; document.title = "This link has ended";
     put($("state"), "This link has ended"); put($("who"), ""); put($("more"), "The journey is over, or it was taken back.");
     for (const id of ["count", "line", "tools"]) $(id).hidden = true;
-    $("page").replaceChildren(); $("foot").replaceChildren(); trip = { over: true, legs: [], ends: 0 }; return scene([], now);
+    $("page").replaceChildren(); $("foot").replaceChildren(); trip = { over: true, legs: [], ends: 0 }; turnOff(place); return scene([], now);
   }
   const legs = trip.legs, all = legs.map((l) => stand(l, now)), i = current(all, now), l = legs[i], s = all[i], last = i === legs.length - 1;
   put($("who"), (trip.who ? trip.who + ", " : "") + `${legs[0].from.city} to ${legs.at(-1).to.city}`);
   put($("state"), { ahead: `Leaves for ${l.to.city}`, air: s.sure ? `In the air to ${l.to.city}` : `On the way to ${l.to.city}`, due: `Due in ${l.to.city}`, landed: `Landed in ${l.to.city}` }[s.state]);
   const at = s.state === "ahead" ? s.start : s.state === "air" ? s.eta : null, left = at ? Math.max(0, at - now) : 0;
   $("count").hidden = !at; if (at) { put($("big"), span(left)); put($("small"), left < 2 * DAY ? `${two(Math.floor(left / 1000) % 60)} s` : ""); }
-  const prior = i > 0 && all[i - 1].state === "landed" ? legs[i - 1] : null, goes = prior ? `Landed in ${prior.to.city} at ${clock(prior.on, prior.to.clock)}. Goes on at` : "At";
+  const prior = i > 0 && all[i - 1].state === "landed" ? legs[i - 1] : null, goes = prior ? `Landed in ${prior.to.city}${prior.on ? ` at ${clock(prior.on, prior.to.clock)}` : ""}. Goes on at` : "At";
   put($("more"), {
     ahead: s.start ? `${goes} ${clock(s.start, l.from.clock)}, ${dayOf(s.start, l.from.clock)}, ${l.from.city} time` : prior ? `${goes} a time that is not stated` : "The time is not stated",
-    air: (s.eta ? `Lands at ${s.sure || s.by ? "about " : ""}${clock(s.eta, l.to.clock)}, ${l.to.city} time. ` : "The time of landing is not stated. ") + (s.by ? "An estimate from its last heard place and speed." : s.sure ? "Worked out from the real take-off." : "By the schedule. The real take-off is not known yet."),
-    due: `It should have landed at ${s.eta ? clock(s.eta, l.to.clock) : "a time that is not stated"}, by the schedule. No word from the phone yet.`,
-    landed: `At ${clock(l.on ?? s.eta, l.to.clock)}, ${l.to.city} time` + (last ? "" : `. Next to ${legs[i + 1].to.city}.`),
+    air: (s.eta ? `Lands at ${s.sure || s.by ? "about " : ""}${clock(s.eta, l.to.clock)}, ${l.to.city} time${s.sure || s.by ? "" : ", by the schedule"}` : "The time of landing is not stated"),
+    due: `It should have landed at ${s.eta ? clock(s.eta, l.to.clock) : "a time that is not stated"}. No word yet.`,
+    landed: (l.on ? `At ${clock(l.on, l.to.clock)}` : `On the ground, known since ${clock(s.eta, l.to.clock)}`) + `, ${l.to.city} time` + (last ? "" : `. Next to ${legs[i + 1].to.city}.`),
   }[s.state]);
   $("line").hidden = false; put($("a"), l.from.code); put($("b"), l.to.code);
   const pct = `${(s.share * 100).toFixed(2)}%`; $("done").style.width = pct; $("plane").style.left = pct;
@@ -93,9 +94,9 @@ function draw() {
   if (key !== drawn) { drawn = key; build(legs, all, i, now); }
   for (const t of ticks) t(now, legs.map((x) => stand(x, now)));
   // The moment that everybody waits for, once.
-  const down = legs.filter((x) => x.on).length;
-  if (landed !== null && down > landed) arrived(legs[down - 1]); else if (landed === null && s.state === "landed" && now - l.on < HOUR) setTimeout(() => arrived(l, true), 900);
-  landed = down;
+  const count = legs.filter(down).length;
+  if (landed !== null && count > landed) arrived(legs[count - 1]); else if (landed === null && s.state === "landed" && now - down(l) < HOUR) setTimeout(() => arrived(l, true), 900);
+  landed = count;
 }
 
 /** What the globe shows: now, or the moment that the slider stands at. */
@@ -110,7 +111,7 @@ function scene(legs, now, all, i) {
   }
   const other = chased && slid === null ? craftOf(chased, now) : null;
   if (other?.here) return foreign(other, now, frame);
-  const at = slid ?? now, then = slid === null ? all : legs.map((l) => stand({ ...l, on: l.on && l.on <= slid ? l.on : undefined, land: l.on ?? l.land }, slid));
+  const at = slid ?? now, then = slid === null ? all : legs.map((l) => stand({ ...l, on: down(l) && down(l) <= slid ? down(l) : undefined, down: undefined, land: down(l) ?? l.land }, slid));
   let n = slid === null ? i : then.findIndex((s) => s.state === "air" || s.state === "ahead"); if (n < 0) n = legs.length - 1; if (!known(legs[n])) n = legs.findIndex(known);
   const l = legs[n], s = then[n], heard = slid === null ? heardOf(l, s, now) : null, t = Math.min(1, Math.max(0, s.share));
   const share = heard ? gap(l.from, heard) / (gap(l.from, heard) + gap(heard, l.to) || 1) : t, here = heard ?? between(l.from, l.to, share), sun = sunAt(here, at), g = gap(l.from, l.to);
@@ -122,7 +123,7 @@ function scene(legs, now, all, i) {
   sky.style.setProperty("--top", css(skyTop(sun))); sky.style.setProperty("--low", css(skyLow(sun)));
   const near = nearby(l, share);
   put($("where"), slid !== null ? `${clock(slid, mine(slid))} for you, ${dayOf(slid, mine(slid))}. ${s.state === "air" ? `${number((far(l) ?? 0) * t)} km after ${l.from.city}` : s.state === "ahead" ? `In ${l.from.city}` : `In ${l.to.city}`}`
-    : heard ? `Heard by receivers on the ground ${heard.age < 2 * MINUTE ? "just now." : `${span(heard.age)} ago. Moved on since then by ${heard.fast ? "its last speed" : "the times"}, an estimate.`} ${number(heard.rest)} km to go.` : s.state === "air" ? `${near ? near + " " : ""}The place is worked out from the times.` : "");
+    : heard ? `Heard ${heard.age < 2 * MINUTE ? "just now" : `${span(heard.age)} ago, and moved on since`}. ${number(heard.rest)} km to go.` : s.state === "air" ? `${near ? near + " " : ""}An estimate from the times.` : "");
   const from = legs.find((x) => x.leave)?.leave, to = stand(legs.at(-1), now).eta, slide = $("slide"); slide.hidden = !from || !to || to <= from;
   if (slid === null && !slide.hidden) slide.value = Math.round(Math.max(0, Math.min(1, (now - from) / (to - from))) * 1000);
 }
@@ -132,7 +133,7 @@ function foreign(c, now, frame) {
   globe.show({ now, frame, here: p, ahead: c.to && gap(p, c.to) > 0.002 ? between(p, c.to, Math.min(1, 0.03 / Math.max(0.03, gap(p, c.to)))) : { lat: Math.max(-89, Math.min(89, p.lat + Math.cos(turn))), lon: p.lon + Math.sin(turn) / Math.max(0.1, Math.cos(p.lat * Math.PI / 180)) }, lift: 0,
     stops: [c.from, c.to].filter(Boolean).length ? [c.from, c.to].filter(Boolean) : [p], ways: first === p && end === p ? [] : [{ from: first, to: end, done: gap(first, p) / whole, via: { lat: p.lat, lon: p.lon }, track: trail }], passes: [], top: skyTop(sun), low: skyLow(sun), stars: Math.max(0, Math.min(1, (2 - sun) / 9)) });
   $("sky").style.setProperty("--top", css(skyTop(sun))); $("sky").style.setProperty("--low", css(skyLow(sun))); $("slide").hidden = true;
-  put($("where"), `The globe shows ${c.name}${c.to ? ` to ${c.to.city}` : ""}, heard ${c.age < 2 * MINUTE ? "just now" : span(c.age) + " ago"}. The words above are about ${trip.who || "the traveller"}.`);
+  put($("where"), `The globe shows ${c.name}${c.to ? ` to ${c.to.city}` : ""}, heard ${c.age < 2 * MINUTE ? "just now" : span(c.age) + " ago"}.`);
 }
 function nearby(l, t) {
   const all = l.over ?? [], long = far(l) ?? 0, p = all.find((x) => Math.abs(x.t - t) * long < 90); if (p) return `Near ${p.n}.`;
@@ -141,6 +142,7 @@ function nearby(l, t) {
 
 // ----- the sheets below
 const tick = (f) => { ticks.push(f); };
+/** The words of the owner stand in the text, and what explains a block hides behind its i. */
 const block = (name, title, ...kids) => h("section", h("h2", icon(name), title), ...kids);
 const tile = (label, value, more) => { const v = h("b"), m = h("em"); if (typeof value === "function") tick((n, s) => { const [a, b] = value(n, s); put(v, a); put(m, b ?? ""); }); else { put(v, value); put(m, more ?? ""); } return h("div.tile", h("small", label), v, m); };
 
@@ -156,7 +158,7 @@ function build(legs, all, i, now) {
   foot();
 }
 /** When it lands, and how that is known. */
-function landing(now) { const l = trip.legs.at(-1), s = stand(l, now); return { eta: s.eta, by: l.on ? "on" : s.by ? "place" : s.sure ? "off" : "plan" }; }
+function landing(now) { const l = trip.legs.at(-1), s = stand(l, now); return { eta: s.eta, by: l.on ? "on" : l.down ? "down" : s.by ? "place" : s.sure ? "off" : "plan" }; }
 function chase(ask) { chased = ask; slid = null; $("back").hidden = false; put($("back"), `Back to ${trip.who || "the journey"}`); draw(); $("sky").scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" }); }
 async function ship(x) { const at = Date.now(), who = keep("who") ?? ""; const id = await send({ v: 1, at, who, ...x }, trip.ends); hear({ ...x, id, at, who }); }
 
@@ -188,7 +190,7 @@ function say() {
   const go = async (text) => {
     if (!text.trim()) return word.focus(); if (!send) { put(note, "This is only an example, so nothing is sent."); return; }
     put(note, "Sending"); keep("who", who.value.trim().slice(0, 30));
-    try { await ship({ text: text.trim().slice(0, 160), ...(reply ? { re: reply.at } : {}) }); reply = null; to.hidden = true; word.value = ""; put(note, "Sent. The phone shows it once it is online."); }
+    try { await ship({ text: text.trim().slice(0, 160), ...(reply ? { re: reply.at } : {}) }); reply = null; to.hidden = true; word.value = ""; put(note, "Sent"); }
     catch { put(note, "That did not go through. Please try again in a moment."); }
   };
   return h("div", { id: "say" }, h("div.chips", chips.map((c) => h("button", { type: "button", onclick: () => go(c) }, c))), to, h("form.own", { onsubmit: (e) => { e.preventDefault(); go(word.value); } }, who, word, h("button.main", { type: "submit", "aria-label": "Send" }, icon("send"))), note);
@@ -200,8 +202,25 @@ const hear = (w) => {
 };
 
 function actions(legs) {
-  const l = legs.at(-1), bell = button("bell", ring ? "It will ring" : "Ring when it lands", async () => { ring = !ring; bell.classList.toggle("on", ring); bell.setAttribute("aria-pressed", ring); put(bell.lastChild, ring ? "It will ring" : "Ring when it lands"); if (ring) { chime(0.05); keepAwake(); } }); bell.setAttribute("aria-pressed", ring); bell.classList.toggle("on", ring);
-  return h("div.acts", l.on ? null : bell, button("board", "Big board", () => board()), l.land && !l.on ? button("calendar", "Into my calendar", () => calendar(l)) : null, button("camera", "Save a picture", () => snap(legs)), button("share", "Pass it on", async () => { try { if (navigator.share) await navigator.share({ title: document.title, url: location.href }); else { await navigator.clipboard.writeText(location.href); note("Copied. Whoever has the link can see this page."); } } catch { /* The person changed their mind. */ } }));
+  const l = legs.at(-1), push = tellMe(l); const bell = push ? null : button("bell", ring ? "It will ring" : "Ring when it lands", async () => { ring = !ring; bell.classList.toggle("on", ring); bell.setAttribute("aria-pressed", ring); put(bell.lastChild, ring ? "It will ring" : "Ring when it lands"); if (ring) { chime(0.05); keepAwake(); } }); bell?.setAttribute("aria-pressed", ring); bell?.classList.toggle("on", ring);
+  return h("div.acts", down(l) ? null : push ?? bell, button("board", "Big board", () => board()), l.land && !down(l) ? button("calendar", "Calendar", () => calendar(l)) : null, button("camera", "Save a picture", () => snap(legs)), button("share", "Pass it on", async () => { try { if (navigator.share) await navigator.share({ title: document.title, url: location.href }); else { await navigator.clipboard.writeText(location.href); note("Copied"); } } catch { /* The person changed their mind. */ } }));
+}
+
+/** A message of the phone reaches this device even when the page is closed. */
+let told = false, refused = false;
+function tellMe() {
+  if (example) return button("bell", "Tell me when it lands", () => note("This is only an example, so nothing is sent."));
+  if (!trip.push || !send || refused || (!possible() && !apple())) return null;
+  const b = button("bell", "", async () => {
+    if (!possible()) return viewer("Messages on an iPhone", [], [], "Tap Share, then Add to Home Screen, and open the page from there. Then this button can send you a message when the page is closed.");
+    b.disabled = true;
+    try {
+      if (told) { await turnOff(place); told = false; note("No more messages"); }
+      else if (await turnOn(place, trip.push, trip.ends, (x) => ship(x))) { told = ring = true; chime(0.05); note(`You get a message when ${trip.who || "the flight"} lands`); }
+      else { refused = true; note("This browser does not allow messages. The page can still ring while it is open."); return again(); }
+    } catch { refused = true; note("Messages do not work here. The page can still ring while it is open."); return again(); } finally { b.disabled = false; mark(); }
+  }), mark = () => { put(b.lastChild, told ? "You get a message" : "Tell me when it lands"); b.setAttribute("aria-pressed", told); b.classList.toggle("on", told); };
+  mark(); return b;
 }
 
 /** Photos from the way. */
@@ -214,24 +233,24 @@ function photos() {
 function live(legs, i) {
   const l = legs[i], s = stand(l, time()), p = seenOf(l); if (!p || s.state !== "air" || (!p.high && !p.speed)) return null;
   const age = h("p.soft"), top = 13000, y = (m) => 100 - m / top * 100, scale = p.high ? h("div.scale", ...[[8849, "Mount Everest"], [828, "Burj Khalifa"]].map(([m, name]) => { const e = h("span", `${name}, ${number(m)} m`); e.style.top = `${y(m)}%`; return e; }), (() => { const e = h("b.up", icon("plane", true), `${number(p.high)} m`); e.style.top = `${y(Math.min(top, p.high))}%`; return e; })()) : null;
-  tick((now) => { const q = seenOf(l) ?? p; put(age, `Heard ${now - q.at < 2 * MINUTE ? "just now" : span(now - q.at) + " ago"} by volunteers with receivers on the ground: adsb.fi, adsb.lol and the OpenSky Network. Over the sea and over empty land nobody hears it.`); });
-  return block("radar", "Heard live", h("div.heard", scale, h("div.tiles.one", p.high ? tile("Height", `${number(p.high)} m`, `${number(p.high / 0.3048)} feet`) : null, p.speed ? tile("Speed over the ground", `${number(p.speed)} km/h`, `${number(p.speed / 1.852)} knots`) : null, tile("Still to fly", () => { const x = heardOf(l, stand(l, time()), time()); return x ? [`${number(x.rest)} km`, `to ${l.to.city}, straight on`] : ["Not stated"]; }))), age);
+  tick((now) => { const q = seenOf(l) ?? p; put(age, `Heard ${now - q.at < 2 * MINUTE ? "just now" : span(now - q.at) + " ago"}`); });
+  return block("radar", "Heard live", hint("Volunteers with receivers on the ground hear it: ", h("a", { href: "https://adsb.fi/", target: "_blank", rel: "noreferrer noopener" }, "adsb.fi"), ", adsb.lol and the OpenSky Network. Over the sea and over empty land nobody does."), h("div.heard", scale, h("div.tiles.one", p.high ? tile("Height", `${number(p.high)} m`, `${number(p.high / 0.3048)} feet`) : null, p.speed ? tile("Speed over the ground", `${number(p.speed)} km/h`, `${number(p.speed / 1.852)} knots`) : null, tile("Still to fly", () => { const x = heardOf(l, stand(l, time()), time()); return x ? [`${number(x.rest)} km`, `to ${l.to.city}, straight on`] : ["Not stated"]; }))), age);
 }
 
 const signs = { Town: "town", River: "wave", Lake: "wave", Sea: "wave", Mountains: "peak", Peak: "peak", Desert: "sun", Island: "pin", Land: "globe" };
 /** What lies under the flight, from the maps of Natural Earth. The phone worked it out. */
 function below(legs, i) {
-  const l = legs[i], all = (l.below ?? []).filter((x) => Array.isArray(x) && x[0] >= 0 && x[0] <= 1 && typeof x[1] === "string"); if (!all.length || !known(l) || l.on) return null;
+  const l = legs[i], all = (l.below ?? []).filter((x) => Array.isArray(x) && x[0] >= 0 && x[0] <= 1 && typeof x[1] === "string"); if (!all.length || !known(l) || down(l)) return null;
   const s0 = stand(l, time()), air = s0.state === "air", km = gap(l.from, l.to) * RADIUS, row = ([t, name, said, kind], now) => { const more = h("em"), e = h("li", h("span.sign." + (signs[kind] ? kind : "Land"), icon(signs[kind] ?? "globe")), h("span", h("strong", name), h("small", said ?? "")), more); e.now = now; e.t = t; e.more = more; return e; };
-  const list = h("ol.below"), title = h("p.soft");
+  const list = h("ol.below"), title = hint(""), said = title.lastChild;
   tick((now) => {
     const s = stand(l, now), x = heardOf(l, s, now), at = x ? gap(l.from, x) / (gap(l.from, x) + gap(x, l.to) || 1) : s.share, fly = s.state === "air"; let first = fly ? all.findLastIndex((p) => p[0] <= at) : 0; if (first < 0) first = 0;
     const show = fly ? all.slice(first, first + 6) : all.filter((p, n) => all.length < 9 || n % Math.ceil(all.length / 8) === 0), key = show.map((p) => p[1]).join();
     if (list.dataset.key !== key) { list.dataset.key = key; list.replaceChildren(...show.map((p) => row(p))); }
     show.forEach((p, n) => { const e = list.children[n], gone = (p[0] - at) * km, when = s.start && s.eta ? s.start + (s.eta - s.start) * p[0] : null; e.classList.toggle("here", fly && Math.abs(gone) < 90); put(e.more, fly ? (Math.abs(gone) < 90 ? "About now" : gone < 0 ? `${number(-gone)} km behind` : `${number(gone)} km ahead${when > now ? `\nin ${span(when - now)}` : ""}`) : when ? `${clock(when, mine(when))} for you` : `${number(p[0] * km)} km on`); });
-    put(title, fly ? `${x ? "By the last heard place." : "By the times, on the shortest way."} A real flight can pass 100 km beside it, and clouds hide a lot.` : "By the schedule, on the shortest way. A real flight can pass 100 km beside it.");
+    put(said, fly ? `${x ? "By the last heard place." : "By the times, on the shortest way."} A real flight can pass 100 km beside it, and clouds hide a lot. Map: Natural Earth.` : "By the schedule, on the shortest way. A real flight can pass 100 km beside it. Map: Natural Earth.");
   });
-  return block("eye", air ? "Below now" : "What will lie below", list, title);
+  return block("eye", air ? "Below now" : "What will lie below", title, list);
 }
 /** The sky at both airports, as it is now. */
 function skiesNow(legs, i) {
@@ -241,7 +260,7 @@ function skiesNow(legs, i) {
     const key = ends.map((p) => skies.get(p.code)?.at ?? 0).join(); if (box.dataset.key !== key) { box.dataset.key = key; box.replaceChildren(...ends.map((p) => { const w = skies.get(p.code); if (!w) return h("div.wait2", h("span", h("b", p.city), "The weather is not here yet")); const [, words] = castOf(w.now.code); return h("div.sky3", pane(p, moodOf(w.now.code, w.now.wind), () => calm.matches), h("span", h("small", p.city), h("b", `${w.now.temp}°`), h("i", words), h("em"))); })); }
     ends.forEach((p, n) => { const e = box.children[n]?.querySelector("em"); if (e) put(e, `${clock(now, p.clock)} there`); });
   });
-  return block("cloud", "The sky at both ends", box, h("p.credit", "The clouds, the rain and the light are drawn from the weather of this hour. Open-Meteo, CC BY 4.0."));
+  return block("cloud", "The sky at both ends", hint("Drawn from the weather of this hour: ", h("a", { href: "https://open-meteo.com/", target: "_blank", rel: "noreferrer noopener" }, "Open-Meteo"), ", CC BY 4.0."), box);
 }
 
 /** Tickets lie under a key of their own. The phone gives it to one device after the other. */
@@ -251,9 +270,9 @@ function tickets(legs) {
   if (inside?.list) return inside.list.length ? ticketList(legs, inside.list, inside.keys) : null;
   const door = own && trip.doors[own.name];
   if (door) { if (inside?.box !== door.box) unlock(door); return block("ticket", "Tickets and boarding passes", h("p.soft", { role: "status" }, inside?.failed ? "They did not arrive yet. The page tries again." : "Opening them for this device.")); }
-  if (own?.sent) return block("lock", "Tickets and boarding passes", h("p", `Waiting for ${who} to say yes. The phone shows these figures as well, so that nobody else can slip in:`), h("p.code", own.code), h("p.soft", "The phone has to be online for this, and this page opens them by itself. In a private window, keep the window open."), h("button.plain", { type: "button", onclick: () => knock(own.who) }, "Ask again"));
+  if (own?.sent) return block("lock", "Tickets and boarding passes", hint("The phone shows the same figures, so that nobody else can slip in. It has to be online for this. In a private window, keep the window open."), h("p", `Waiting for ${who} to say yes`), h("p.code", own.code), h("button.plain", { type: "button", onclick: () => knock(own.who) }, "Ask again"));
   const name = h("input", { maxlength: 30, placeholder: "Your name", "aria-label": "Your name", autocomplete: "given-name" }), note = h("p.soft", { role: "status" });
-  return block("lock", "Tickets and boarding passes", h("p", away ? `${who[0].toUpperCase() + who.slice(1)} took the tickets away from this device. You can ask again.` : `${who[0].toUpperCase() + who.slice(1)} put tickets here. They open only on devices that ${who} allows, without any password. The link alone does not open them.`), h("form.own", { onsubmit: async (e) => { e.preventDefault(); if (!name.value.trim()) { put(note, "Your name tells them who asks."); return name.focus(); } put(note, "Asking"); if (!await knock(name.value.trim())) put(note, "That did not go through. Please try again in a moment."); } }, name, h("button.ask", { type: "submit" }, "Ask to see them")), note);
+  return block("lock", "Tickets and boarding passes", hint("The link alone does not open them, and there is no password. The phone allows each device on its own."), h("p", away ? `${who[0].toUpperCase() + who.slice(1)} took the tickets away from this device` : `They open once ${who} says yes to this device`), h("form.own", { onsubmit: async (e) => { e.preventDefault(); if (!name.value.trim()) { put(note, "Your name tells them who asks."); return name.focus(); } put(note, "Asking"); if (!await knock(name.value.trim())) put(note, "That did not go through. Please try again in a moment."); } }, name, h("button.ask", { type: "submit" }, "Ask to see them")), note);
 }
 async function knock(who) {
   try { own ??= await make(place, who, trip.ends); await send({ v: 1, at: Date.now(), who, ask: own.ask }, trip.ends); own.sent = true; away = false; again(); return true; } catch { return false; }
@@ -265,10 +284,10 @@ async function unlock(door) {
   if (inside === now) again();
 }
 function ticketList(legs, list, keys) {
-  return block("ticket", "Tickets and boarding passes", h("div.papers", list.map((t) => {
+  return block("ticket", "Tickets and boarding passes", hint(example ? "An invented one. For a real journey they open only on devices that the traveller allows." : "Only allowed devices see them, until the link ends. A ticket can hold a booking code, so please do not pass it on."), h("div.papers", list.map((t) => {
     const l = legs[t.legs?.[0]], go = async (e) => { const b = e.currentTarget; if (b.disabled) return; b.disabled = true; const leaves = (t.leaves ?? []).slice(0, 12); if (leaves.length) note("Fetching it"); try { const urls = []; for (const leaf of leaves) { const k = `${inside?.box}/${leaf.from}`; let u = inside?.urls.get(k); if (!u && keys) { u = await leafOf(get, keys, leaf); if (u) inside?.urls.set(k, u); } if (u) urls.push(u); } if (leaves.length && !urls.length) return note("It did not arrive whole. Please try again in a moment."); note(""); viewer(t.name || "Ticket", urls, (t.rows ?? []).filter((r) => Array.isArray(r)), ""); } finally { b.disabled = false; } };
     return h("button.paper" + (t.pass ? ".pass" : ""), { type: "button", onclick: go }, l ? h("span.way", h("b", l.from.code), icon("plane"), h("b", l.to.code)) : icon("ticket"), h("span", h("strong", t.pass ? "Boarding pass" : "Ticket"), h("small", [t.pass ? l?.number : "", t.name && !(t.pass && t.name === "Boarding pass") ? String(t.name).slice(0, 60) : ""].filter(Boolean).join(", "))), icon("eye"));
-  })), h("p.soft", example ? "An invented one. For a real journey they open only on devices that the traveller allows." : "Only allowed devices see them. They are gone when the link ends or is taken back. A ticket can hold a booking code, so please do not pass it on."));
+  })));
 }
 /** Pages of a ticket or a photo, large, on white where a code has to be read. */
 function viewer(title, urls, rows, more) {
@@ -283,8 +302,8 @@ function light(legs, i) {
   const band = h("div.band"); band.style.background = `linear-gradient(90deg,${sun.map((x, n) => `${css(outside(x))} ${(n / steps * 100).toFixed(1)}%`).join()})`;
   const now = h("i"); band.append(now); tick((t) => { const share = (t - start) / (end - start); now.hidden = share < 0 || share > 1; now.style.left = `${Math.max(0, Math.min(1, share)) * 100}%`; });
   const events = []; for (let n = 1; n <= steps; n++) for (const [up, name] of [[true, "Sunrise"], [false, "Sunset"]]) if ((sun[n - 1] <= -0.833) === up && (sun[n] > -0.833) === up) { const k = (n - 0.5) / steps, tag = h("span", `${name} ${clock(start + (end - start) * k, l.from.clock)}`); tag.style.left = `${Math.max(18, Math.min(82, k * 100))}%`; events.push(tag); }
-  const share = (f) => sun.filter(f).length / sun.length, day = share((x) => x > 6), night = share((x) => x <= -6), tells = day > 0.95 ? "Daylight all the way." : night > 0.95 ? "Night all the way, with city lights below." : `${Math.round(day * 100)}% daylight, ${Math.round(night * 100)}% night, and the colours in between.`;
-  return block("sun", "Out of the window", band, h("div.marks", events), h("div.ends", h("span", `${clock(start, l.from.clock)} ${l.from.city}`), h("span", `${clock(end, l.to.clock)} ${l.to.city}`)), h("p.soft", tells + " Worked out from the times and the shortest way."));
+  const share = (f) => sun.filter(f).length / sun.length, day = share((x) => x > 6), night = share((x) => x <= -6), tells = day > 0.95 ? "Daylight all the way." : night > 0.95 ? "Night all the way." : `${Math.round(day * 100)}% daylight, ${Math.round(night * 100)}% night`;
+  return block("sun", "Out of the window", hint("Worked out from the times and the shortest way."), band, h("div.marks", events), h("div.ends", h("span", `${clock(start, l.from.clock)} ${l.from.city}`), h("span", `${clock(end, l.to.clock)} ${l.to.city}`)), h("p.soft", tells));
 }
 
 const picture = (src, cls, alt = "") => { const i = h("img", { alt, class: cls, decoding: "async" }); i.src = src; return i; };
@@ -295,10 +314,10 @@ function flight(l, n, s) {
   const ends = h("div.ends2");
   for (const [name, p, plan, real, did] of [["Leaves", l.from, l.leave, l.off, "Took off"], ["Lands", l.to, l.land, l.on, "Landed"]]) {
     const own = plan ? mine(plan) : 0;
-    ends.append(h("div", h("small", flag(p), `${name}, ${p.city}`), h("strong", plan ? clock(plan, p.clock) : "Not stated"), plan ? h("em", dayOf(plan, p.clock)) : null, real ? h("em.real", `${did} ${clock(real, p.clock)}${plan ? ", " + late(real, plan) : ""}`) : null, plan && own !== p.clock ? h("em", `${clock(plan, own)}${dayOf(plan, own) === dayOf(plan, p.clock) ? "" : ` on ${dayOf(plan, own)}`} for you`) : null));
+    ends.append(h("div", h("small", flag(p), `${name}, ${p.city}`), h("strong", plan ? clock(plan, p.clock) : "Not stated"), plan ? h("em", dayOf(plan, p.clock)) : null, real ? h("em.real", `${did} ${clock(real, p.clock)}${plan ? ", " + late(real, plan) : ""}`) : p === l.to && l.down ? h("em.real", `On the ground, known since ${clock(l.down, p.clock)}`) : null, plan && own !== p.clock ? h("em", `${clock(plan, own)}${dayOf(plan, own) === dayOf(plan, p.clock) ? "" : ` on ${dayOf(plan, own)}`} for you`) : null));
   }
   const long = spread(l), km = far(l), bar = h("div.bar", { "aria-hidden": "true" }, h("i")); tick((_, all) => { bar.firstChild.style.width = `${all[n].share * 100}%`; });
-  box.append(ends, bar, h("p.facts", [long ? span(long) : null, km ? `${number(km)} km` : null, l.plane || null].filter(Boolean).map((x) => h("span", x)), h("span", l.terminal ? `Terminal ${l.terminal}` : "Terminal not stated"), h("span", l.gate ? `Gate ${l.gate}` : "Gate not stated")));
+  box.append(ends, bar, h("p.facts", [long ? span(long) : null, km ? `${number(km)} km` : null, l.plane || null].filter(Boolean).map((x) => h("span", x)), l.terminal || l.gate ? [l.terminal && h("span", `Terminal ${l.terminal}`), l.gate && h("span", `Gate ${l.gate}`)] : h("span", "Gate not stated")));
   return box;
 }
 function between_(a, b) {
@@ -311,16 +330,16 @@ function towns(legs) {
   const seen = new Set();
   return [...legs].reverse().map((l) => {
     const p = l.to; if (seen.has(p.code)) return null; seen.add(p.code);
-    const own = pictures.towns[p.code], hour = h("b.now"), sky = h("div.sky"), box = h("section.town", own ? picture(`data:${own.type};base64,${own.picture}`, "photo", `A view of ${p.city}`) : h("div.photo.none"), h("div.over", h("h2", flag(p), p.city), h("p", p.country ?? "")), h("div.under", h("div.local", hour, h("span", `is the time in ${p.city}`)), sky, own?.about || p.about ? h("p", own?.about || p.about) : null, h("p.credit", [own?.about || p.about ? (own ? "Words from Wikipedia, CC BY-SA 4.0." : "") : "", own ? ` Photo by ${own.artist}, ${own.licence}, Wikimedia Commons.` : ""].join("").trim())));
+    const own = pictures.towns[p.code], hour = h("b.now"), sky = h("div.sky"), box = h("section.town", own ? picture(`data:${own.type};base64,${own.picture}`, "photo", `A view of ${p.city}`) : h("div.photo.none"), h("div.over", h("h2", flag(p), p.city), h("p", p.country ?? "")), h("div.under", h("div.local", hour, h("span", `is the time in ${p.city}`)), sky, own?.about || p.about ? h("p", own?.about || p.about) : null), own ? h("details.hint.onpic2", h("summary", { "aria-label": "Photo and words" }, icon("info")), h("p", [own.about || p.about ? "Words from Wikipedia, CC BY-SA 4.0." : "", `Photo by ${own.artist}, ${own.licence}, Wikimedia Commons.`].join(" ").trim())) : null);
     const plain = box.querySelector(".none");
-    tick((now) => { put(hour, clock(now, p.clock)); if (plain && p.lat != null) { const s = sunAt(p, now); plain.style.background = `linear-gradient(${css(skyTop(s))},${css(skyLow(s))})`; } const w = skies.get(p.code), key = w ? w.at + (l.on ? "x" : "") : ""; if (sky.dataset.key !== key) { sky.dataset.key = key; sky.replaceChildren(...(w ? forecast(w, l, p) : [])); } });
+    tick((now) => { put(hour, clock(now, p.clock)); if (plain && p.lat != null) { const s = sunAt(p, now); plain.style.background = `linear-gradient(${css(skyTop(s))},${css(skyLow(s))})`; } const w = skies.get(p.code), key = w ? w.at + (down(l) ? "x" : "") : ""; if (sky.dataset.key !== key) { sky.dataset.key = key; sky.replaceChildren(...(w ? forecast(w, l, p) : [])); } });
     ask(p); return box;
   }).filter(Boolean);
 }
 function forecast(w, l, p) {
-  const at = stand(l, time()).eta, hour = at && !l.on ? w.hours.findLast((x) => x.at <= at && at - x.at < HOUR) : null, show = hour ?? w.now, [kind, words] = castOf(show.code), light = p.lat == null || sunAt(p, hour ? at : time()) > -0.833;
+  const at = stand(l, time()).eta, hour = at && !down(l) ? w.hours.findLast((x) => x.at <= at && at - x.at < HOUR) : null, show = hour ?? w.now, [kind, words] = castOf(show.code), light = p.lat == null || sunAt(p, hour ? at : time()) > -0.833;
   return [h("div.cast", weather(kind, light), h("div", h("b", `${show.temp}°`), h("span", `${words}, ${hour ? "expected for the landing" : "now"}${hour?.rain ? `. Rain ${hour.rain}%` : ""}`))),
-    h("div.days", w.days.slice(0, 5).map((d) => h("div", h("small", d.name), weather(castOf(d.code)[0], true), h("b", `${d.high}°`), h("em", `${d.low}°`)))), h("p.credit", `Open-Meteo, CC BY 4.0. Asked at ${clock(w.at, mine(w.at))}, for you.`)];
+    h("div.days", w.days.slice(0, 5).map((d) => h("div", h("small", d.name), weather(castOf(d.code)[0], true), h("b", `${d.high}°`), h("em", `${d.low}°`)))), h("p.credit", `Open-Meteo, ${clock(w.at, mine(w.at))}`)];
 }
 async function ask(p) {
   const old = skies.get(p.code); if (p.lat == null || (old && Date.now() - old.at < 45 * MINUTE) || ask[p.code]) return; ask[p.code] = true;
@@ -357,11 +376,11 @@ function numbers(legs) {
 function elsewhere(legs, i) {
   const l = legs[i], code = (l.radio || l.number || "").replace(/\s/g, ""); if (!code) return null;
   const link = (name, url) => h("a.link", { href: url, target: "_blank", rel: "noreferrer noopener" }, icon("out"), name);
-  return block("eye", "Follow the aircraft live", h("a.radar", { href: `https://www.flightradar24.com/${example ? "" : encodeURIComponent(code)}`, target: "_blank", rel: "noreferrer noopener", "aria-label": `Follow ${l.number || code} on Flightradar24` }, picture("fr24.svg", ""), h("span", `Follow ${l.number || code} live`, icon("out"))), link("FlightAware", `https://www.flightaware.com/live/${example ? "" : "flight/" + encodeURIComponent(code)}`), h("p.soft", "They have many more receivers than anybody gives away for free, also over India and Saudi Arabia. They do not let other pages show their map, so it opens on its own. They learn the flight number and nothing else from here."));
+  return block("eye", "Follow the aircraft live", hint("They have many more receivers, also over India and Saudi Arabia, but do not let other pages show their map. They learn the flight number and nothing else from here."), h("a.radar", { href: `https://www.flightradar24.com/${example ? "" : encodeURIComponent(code)}`, target: "_blank", rel: "noreferrer noopener", "aria-label": `Follow ${l.number || code} on Flightradar24` }, picture("fr24.svg", ""), h("span", `Follow ${l.number || code} live`, icon("out"))), link("FlightAware", `https://www.flightaware.com/live/${example ? "" : "flight/" + encodeURIComponent(code)}`));
 }
 function foot() {
-  const age = h("p"); tick((now) => put(age, `Word from the phone ${now - trip.at < MINUTE ? "just now" : span(now - trip.at) + " ago"}. In the air a phone is mostly offline.`));
-  $("foot").replaceChildren(age, h("p", `Large times are those of the place itself. The link ends by itself on ${dayOf(trip.ends, mine(trip.ends))}.`), h("p", "What the phone tells is encrypted: the key stands in your link and goes to nobody. Whoever has the link can see this page, and the words that the family sends. This browser remembers your name, your way to the airport and your hearts until the link ends, and a key for the tickets if you asked to see them. For the weather the page asks Open-Meteo about the town, and for the clouds NOAA nowCOAST about the whole Earth. adsbdb.com hears of a flight that you track, and routing.openstreetmap.de of your way if you ask for it."), h("p", "Flightradar24 and its logo are trademarks of Flightradar24 AB. FlightAtlas does not belong to them. Positions: adsb.fi, adsb.lol and the OpenSky Network."), h("p", "Earth: NASA Blue Marble and Black Marble. What lies below: Natural Earth. Stars: Yale Bright Star Catalogue. Icons: Lucide."), h("p", "Made by FlightAtlas, a private flight log."));
+  const age = h("p"); tick((now) => put(age, `Word from the phone ${now - trip.at < MINUTE ? "just now" : span(now - trip.at) + " ago"}`));
+  $("foot").replaceChildren(age, h("p", `The link ends by itself on ${dayOf(trip.ends, mine(trip.ends))}`), h("details.fine", h("summary", "Privacy, sources and thanks"), h("p", "Large times are those of the place itself. In the air a phone is mostly offline, so the page goes on by the schedule."), h("p", "What the phone tells is encrypted: the key stands in your link and goes to nobody. Whoever has the link can see this page, and the words that the family sends. This browser remembers your name, your way to the airport and your hearts until the link ends, and a key for the tickets if you asked to see them. Messages for a closed page go through the service of your browser, of Google, Mozilla, Apple or Microsoft. It can not read them. For the weather the page asks Open-Meteo about the town, and for the clouds NOAA nowCOAST about the whole Earth. adsbdb.com hears of a flight that you track, and routing.openstreetmap.de of your way if you ask for it."), h("p", "Flightradar24 and its logo are trademarks of Flightradar24 AB. FlightAtlas does not belong to them. Positions: adsb.fi, adsb.lol and the OpenSky Network."), h("p", "Earth: NASA Blue Marble and Black Marble. What lies below: Natural Earth. Stars: Yale Bright Star Catalogue. Icons: Lucide."), h("p", "Made by FlightAtlas, a private flight log.")));
 }
 
 // ----- things to do
@@ -382,7 +401,7 @@ async function snap(legs) {
   try { if (navigator.canShare?.({ files: [file] }) && matchMedia("(pointer: coarse)").matches) return await navigator.share({ files: [file] }); } catch { return; }
   const u = URL.createObjectURL(file), d = h("a", { href: u, download: "flight.jpg" }); document.body.append(d); d.click(); d.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
 }
-async function keepAwake() { try { awake = await navigator.wakeLock?.request("screen"); } catch { /* The battery is low, or it is not possible here. */ } if (ring || ringing()) note("It rings while this page stays open. The screen stays on."); }
+async function keepAwake() { try { awake = await navigator.wakeLock?.request("screen"); } catch { /* The battery is low, or it is not possible here. */ } if (ring || ringing()) note("It rings while this page stays open"); }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { if (awake && (ring || ringing() || $("board"))) navigator.wakeLock?.request("screen").then((a) => { awake = a; }).catch(() => {}); if (trip) draw(); } });
 
 function calendar(l) {
@@ -406,7 +425,7 @@ function board() {
 /** A stamp comes down and paper flies, as soon as the phone says that it has landed. */
 function arrived(l, quiet) {
   if (ring && !quiet) { chime(); navigator.vibrate?.([200, 90, 200, 90, 400]); }
-  const box = $("party"), stamp = h("div.stamp", h("small", "Landed"), h("b", l.to.city), h("em", `${dayOf(l.on, l.to.clock)}, ${clock(l.on, l.to.clock)}`)); box.replaceChildren(stamp);
+  const box = $("party"), stamp = h("div.stamp", h("small", "Landed"), h("b", l.to.city), h("em", dayOf(down(l), l.to.clock) + (l.on ? `, ${clock(l.on, l.to.clock)}` : ""))); box.replaceChildren(stamp);
   if (!calm.matches) for (let i = 0; i < 70; i++) { const p = h("i"); p.style.cssText = `left:${Math.random() * 100}%;--d:${(Math.random() * 1.4).toFixed(2)}s;--t:${(2.6 + Math.random() * 2.4).toFixed(2)}s;--x:${Math.round(Math.random() * 240 - 120)}px;--r:${Math.round(Math.random() * 900 - 450)}deg;--c:${["#ffd166", "#ffffff", "#7cc4ff", "#8ee3b5"][i % 4]}`; box.append(p); }
   setTimeout(() => box.classList.add("go"), 4600); setTimeout(() => { box.replaceChildren(); box.classList.remove("go"); }, 6200);
 }
@@ -415,7 +434,7 @@ function arrived(l, quiet) {
 async function clouds() {
   if (!globe?.gl || navigator.connection?.saveData) return;
   try {
-    const { cloudHour, openClouds } = await import("./clouds.js"), base = "https://nowcoast.noaa.gov/geoserver/satellite/global_longwave_imagery_mosaic/wms?service=WMS&version=1.3.0", hour = cloudHour(await (await fetch(base + "&request=GetCapabilities")).text());
+    const { cloudHour, openClouds } = await import("./clouds.js?6"), base = "https://nowcoast.noaa.gov/geoserver/satellite/global_longwave_imagery_mosaic/wms?service=WMS&version=1.3.0", hour = cloudHour(await (await fetch(base + "&request=GetCapabilities")).text());
     if (!hour || Date.now() - hour > 12 * HOUR || hour === globe.cloudsAt) return;
     const jpeg = new Uint8Array(await (await fetch(`${base}&request=GetMap&layers=global_longwave_imagery_mosaic&styles=&crs=EPSG:4326&bbox=-90,-180,90,180&width=2048&height=1024&format=image/jpeg&time=${new Date(hour).toISOString()}`)).arrayBuffer());
     const c = await openClouds({ at: hour, jpeg }); globe.clouds(c.cover ?? c, hour);
@@ -435,12 +454,12 @@ async function begin() {
   views(); addEventListener("resize", draw); document.fonts?.ready.then(draw); setInterval(draw, 1000); setTimeout(clouds, 1200); setInterval(clouds, 60 * MINUTE);
   const key = location.hash.slice(1);
   if (key.startsWith("example")) {
-    const x = await import("./example.js"); example = true; trip = x.example(time(), key.split("-")[1]); waves = x.waves(time()); for (const [at, n] of x.loves(trip)) loves.set(at, new Set(Array.from({ length: n }, (_, i) => i))); searched("EK501", time(), time()); answer(0, x.finds(time())); stage = key; draw(); return note("An invented journey, so that you can look around.");
+    const x = await import("./example.js?6"); example = true; trip = x.example(time(), key.split("-")[1]); waves = x.waves(time()); for (const [at, n] of x.loves(trip)) loves.set(at, new Set(Array.from({ length: n }, (_, i) => i))); searched("EK501", time(), time()); answer(0, x.finds(time())); stage = key; draw(); return note("An invented journey, so that you can look around.");
   }
   let secret = null; try { secret = bytes(key.replace(/-/g, "+").replace(/_/g, "/")); } catch { /* not a key */ }
   if (secret?.length !== 16) { put($("state"), "Follow a flight"); put($("more"), key ? "Open the whole link that you were sent. It ends with a # and letters behind it." : "Open the link that you were sent, and see where the flight is."); $("top").append(h("a.try", { href: "#example-air" }, icon("eye"), "Look at an example")); return draw(); }
   if (!globalThis.DecompressionStream || !crypto.subtle) { put($("state"), "This browser is too old"); put($("more"), "Please open the link in a newer one."); return; }
-  const keys = await keysOf(secret); place = keys.trip; recall(); own = await mineOf(place); if (own) own.sent = true; tidy(Date.now());
+  const keys = await keysOf(secret); place = keys.trip; recall(); own = await mineOf(place); if (own) own.sent = true; tidy(Date.now()); told = await isOn(place); sweep(Date.now());
   ({ send, get } = listen(keys, {
     answered: (n) => { answered = n; draw(); },
     trip: (x, stamp) => { if (!x.over && !Array.isArray(x.legs)) return; if (inside && !(own && x.doors?.[own.name])) { for (const u of inside.urls.values()) URL.revokeObjectURL(u); inside = null; if (own) own.sent = false; away = true; } if (x.over) forgetMine(place); trip = { ...x, legs: x.legs ?? [], stamp }; draw(); },

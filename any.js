@@ -2,8 +2,8 @@
 // the page asks the phone or the PC of the owner, over the same encrypted way as
 // a word, and one of them looks and answers. Only the plan of the way, which is
 // open to every page, comes from adsbdb.com.
-import { DAY, HOUR, MINUTE, clock, h, icon, mine, number, put, span } from "./parts.js?5";
-import { RADIUS, between, gap } from "./earth.js?5";
+import { DAY, HOUR, MINUTE, clock, h, hint, icon, mine, number, put, span } from "./parts.js?6";
+import { RADIUS, between, gap } from "./earth.js?6";
 
 const LONG = 20 * MINUTE;
 /** What the family looks for: { ask, at, route }. The newest three are looked for. */
@@ -46,11 +46,10 @@ export function any({ who, ship, chase, example }) {
   const go = async (text) => {
     const ask = plain(text); if (!/\d/.test(ask) || ask.length < 3) { put(note, "A flight number has letters and figures, such as EK 501."); return word.focus(); }
     put(note, "Asking"); const at = Date.now();
-    if (example) { searched(ask, at, at); put(note, "This is only an example, so nobody is asked for the aircraft. The plan of the way is a real one."); return tell(at); }
+    if (example) { searched(ask, at, at); put(note, "This is only an example, so nobody is asked."); return tell(at); }
     try { await ship(ask, at); searched(ask, at, at); word.value = ""; put(note, ""); tell(at); } catch { put(note, "That did not go through. Please try again in a moment."); }
   };
-  box = h("section.any", h("h2", icon("radar"), "Track any flight"), h("p.soft", "Yours, a friend's, or the one above your head. Type the number that stands on the ticket."), h("form.own", { onsubmit: (e) => { e.preventDefault(); go(word.value); } }, word, h("button.ask", { type: "submit" }, "Track it")), note, list,
-    h("p.credit", `Pages may not ask the receivers on the ground by themselves, so FlightAtlas on the phone or the PC of ${who} looks for you, for 20 minutes each time. Heard by adsb.fi, adsb.lol and the OpenSky Network. The two airports come from the list of adsbdb.com, which learns the flight number and can be out of date. Not every aircraft is heard, above all over the sea.`));
+  box = h("section.any", h("h2", icon("radar"), "Track any flight"), hint(`Pages may not ask the receivers by themselves, so FlightAtlas on the phone or the PC of ${who} looks for you, for 20 minutes each time. Heard by adsb.fi, adsb.lol and the OpenSky Network. The two airports come from adsbdb.com, which learns the flight number and can be out of date. Over the sea few aircraft are heard.`), h("form.own", { onsubmit: (e) => { e.preventDefault(); go(word.value); } }, word, h("button.ask", { type: "submit" }, "Track it")), note, list);
   const cards = new Map(), tell = (now) => {
     for (const [ask, c] of cards) if (!asked.some((x) => x.ask === ask)) { c.box.remove(); cards.delete(ask); }
     asked.forEach((x, i) => { let c = cards.get(x.ask); if (!c) cards.set(x.ask, c = card(x.ask, () => go(x.ask), chase)); if (list.children[i] !== c.box) list.insertBefore(c.box, list.children[i] ?? null); c.tell(x, now, who); });
@@ -69,8 +68,8 @@ function card(ask, again, chase) {
       way.hidden = ends.hidden = !total; if (total) { put(a, c.from.code); put(b, c.to.code); put(ends.firstChild, c.from.city); put(ends.lastChild, c.to.city); bar.style.width = plane.style.left = `${share * 100}%`; plane.hidden = !s; }
       facts.hidden = globe.hidden = !s; look.hidden = !over; fr.href = `https://www.flightradar24.com/${encodeURIComponent(plans.get(ask)?.radio || c.f?.key?.replace(/-/g, "") || ask)}`;
       if (s) { const climb = s.climb > 150 ? "climbing" : s.climb < -150 ? "going down" : "level"; set(0, s.ground ? "Ground" : s.high != null ? `${number(s.high)} m` : "Not stated", s.ground ? "" : s.climb == null ? "" : climb); set(1, s.speed != null ? `${number(s.speed)} km/h` : "Not stated", "over the ground"); const left = !s.ground && s.speed > 250 && c.rest > 60 ? c.rest / s.speed * HOUR + 12 * MINUTE : null; set(2, c.rest != null ? `${number(c.rest)} km` : "Not stated", left ? `down in about ${span(left)}, an estimate` : c.to ? "in a straight line" : "its way is not known"); }
-      put(more, s ? `Heard ${c.age < 2 * MINUTE ? "just now" : `${span(c.age)} ago, at ${clock(s.at, mine(s.at))} for you`}. ${over ? "Nobody looks for it any more. Ask again to go on." : "The place is renewed about once a minute."}`
-        : c.f ? "Nobody hears it now. It can be on the ground, over the sea, or over land without receivers. This number may also not fly today." : over ? `No device of ${who} has answered. They have to be online with the newest FlightAtlas open.` : now - x.at > MINUTE ? `Still waiting. FlightAtlas has to be open on the phone or the PC of ${who} for this.` : "Asked. An answer often takes half a minute.");
+      put(more, s ? `Heard ${c.age < 2 * MINUTE ? "just now" : `${span(c.age)} ago, at ${clock(s.at, mine(s.at))} for you`}. ${over ? "Ask again to go on." : ""}`.trim()
+        : c.f ? "Nobody hears it now. It may be on the ground or over the sea." : over ? `No answer. FlightAtlas has to be open on a device of ${who}.` : now - x.at > MINUTE ? `Still waiting. FlightAtlas has to be open on a device of ${who}.` : "Asked. An answer often takes half a minute.");
     },
   };
 }
