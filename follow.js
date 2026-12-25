@@ -1,14 +1,14 @@
 // The page for the family of somebody who flies. link.js opens the link,
 // earth.js draws the globe, and this file says how the journey stands. Every
 // time that is not known says so, and every estimate too.
-import { isOn, possible, sweep, turnOff, turnOn, apple } from "./bell.js?7";
-import { enter, forgetMine, leafOf, listOf, make, mineOf, tidy } from "./doors.js?7";
-import { bytes, keysOf, listen, relays } from "./link.js?7";
-import { Globe, between, css, gap, outside, RADIUS, skyLow, skyTop, sunAt } from "./earth.js?7";
-import { answer, any, craftOf, searched } from "./any.js?7";
-import { pickup, ringing } from "./pick.js?7";
-import { moodOf, pane } from "./sky.js?7";
-import { $, button, castOf, clock, DAY, dayOf, down, h, hint, HOUR, icon, mine, MINUTE, number, put, span, svg, two, weather, weekday } from "./parts.js?7";
+import { isOn, possible, sweep, turnOff, turnOn, apple } from "./bell.js?8";
+import { enter, forgetMine, leafOf, listOf, make, mineOf, tidy } from "./doors.js?8";
+import { bytes, keysOf, listen, relays } from "./link.js?8";
+import { Globe, between, css, gap, outside, RADIUS, skyLow, skyTop, sunAt } from "./earth.js?8";
+import { answer, any, craftOf, searched } from "./any.js?8";
+import { pickup, ringing } from "./pick.js?8";
+import { moodOf, pane } from "./sky.js?8";
+import { $, button, castOf, clock, DAY, dayOf, down, h, hint, HOUR, icon, mine, MINUTE, number, put, span, svg, two, weather, weekday } from "./parts.js?8";
 
 let trip = null, answered = 0, send = null, stage = "", drawn = "", shift = 0, slid = null, ticks = [], landed = null, globe = null, ring = false, example = false, get = null, place = "", own = null, inside = null, home = null;
 /** A flight of somebody else that the globe shows, and what the phone told word by word. */
@@ -420,7 +420,7 @@ function arrived(l, quiet) {
 async function clouds() {
   if (!globe?.gl || navigator.connection?.saveData) return;
   try {
-    const { cloudHour, openClouds } = await import("./clouds.js?7"), base = "https://nowcoast.noaa.gov/geoserver/satellite/global_longwave_imagery_mosaic/wms?service=WMS&version=1.3.0", hour = cloudHour(await (await fetch(base + "&request=GetCapabilities")).text());
+    const { cloudHour, openClouds } = await import("./clouds.js?8"), base = "https://nowcoast.noaa.gov/geoserver/satellite/global_longwave_imagery_mosaic/wms?service=WMS&version=1.3.0", hour = cloudHour(await (await fetch(base + "&request=GetCapabilities")).text());
     if (!hour || Date.now() - hour > 12 * HOUR || hour === globe.cloudsAt) return;
     const jpeg = new Uint8Array(await (await fetch(`${base}&request=GetMap&layers=global_longwave_imagery_mosaic&styles=&crs=EPSG:4326&bbox=-90,-180,90,180&width=2048&height=1024&format=image/jpeg&time=${new Date(hour).toISOString()}`)).arrayBuffer());
     const c = await openClouds({ at: hour, jpeg }); globe.clouds(c.cover ?? c, hour);
@@ -440,7 +440,7 @@ async function begin() {
   views(); addEventListener("resize", draw); document.fonts?.ready.then(draw); setInterval(draw, 1000); setTimeout(clouds, 1200); setInterval(clouds, 60 * MINUTE);
   const key = location.hash.slice(1);
   if (key.startsWith("example")) {
-    const x = await import("./example.js?7"); example = true; trip = x.example(time(), key.split("-")[1]); told0 = trip.legs; settle(); searched("EK501", time(), time()); answer(0, x.finds(time())); stage = key; draw(); return note("An invented journey, so that you can look around.");
+    const x = await import("./example.js?8"); example = true; trip = x.example(time(), key.split("-")[1]); told0 = trip.legs; settle(); searched("EK501", time(), time()); answer(0, x.finds(time())); stage = key; draw(); return note("An invented journey, so that you can look around.");
   }
   let secret = null; try { secret = bytes(key.replace(/-/g, "+").replace(/_/g, "/")); } catch { /* not a key */ }
   if (secret?.length !== 16) { put($("state"), "Follow a flight"); put($("more"), key ? "Open the whole link that you were sent. It ends with a # and letters behind it." : "Open the link that you were sent, and see where the flight is."); $("top").append(h("a.try", { href: "#example-air" }, icon("eye"), "Look at an example")); return draw(); }

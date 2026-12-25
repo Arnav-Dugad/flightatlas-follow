@@ -1,6 +1,6 @@
 // When to leave home to stand at the door in time. All of it is worked out in
 // the browser and stays there. The way to the airport is only asked after a tap.
-import { MINUTE, button, clock, dayOf, down, h, hint, icon, mine, number, put, span } from "./parts.js?7";
+import { MINUTE, button, clock, dayOf, down, h, hint, icon, mine, number, put, span } from "./parts.js?8";
 
 let box = null, made = "", bell = false, rung = false;
 export const ringing = () => bell;
@@ -38,6 +38,7 @@ export function pickup({ trip, landing, keep, chime, awake }) {
   });
   const ring = button("bell", "", () => { bell = !bell; rung = false; mark(); if (bell) { chime(0.05); awake(); } }, ".tell"), mark = () => { ring.setAttribute("aria-pressed", bell); put(ring.lastChild, bell ? "It will ring" : "Ring when I must leave"); }; mark();
   box = h("section.pick", h("h2", icon("car"), `Picking ${trip.who || "somebody"} up in ${l.to.city}?`), hint("The minutes from landing to the door are a first guess: 15 to walk, 15 for bags and 20 for the passport. Your place is asked for only after the tap, goes to routing.openstreetmap.de alone, and is kept nowhere. Roads: OpenStreetMap contributors."), h("div.leave", big, more), line, strip, a, l.to.lat == null ? null : route, b, h("div.flips", flip("bags", "Bags to collect"), flip("passport", "Passport check")), h("div.tells", ring), note,
-    l.to.lat == null ? null : h("a.link", { href: `https://www.openstreetmap.org/?mlat=${l.to.lat}&mlon=${l.to.lon}#map=13/${l.to.lat}/${l.to.lon}`, target: "_blank", rel: "noreferrer noopener" }, icon("pin"), `${l.to.name || l.to.city} on a map`));
+    l.to.lat == null ? null : h("a.link", { href: `https://www.openstreetmap.org/?mlat=${l.to.lat}&mlon=${l.to.lon}#map=13/${l.to.lat}/${l.to.lon}`, target: "_blank", rel: "noreferrer noopener" }, icon("pin"), `${l.to.name || l.to.city} on a map`),
+    l.to.lat == null ? null : h("a.link", { href: `https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${l.to.lat},${l.to.lon}`, target: "_blank", rel: "noreferrer noopener" }, icon("car"), "Show me the way"));
   box.show = show; return box;
 }
